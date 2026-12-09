@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交接台 · 工长工作台（E17 封闭执行）</title>
+<link rel="stylesheet" href="/assets/inspect.css">
+</head>
+<body data-page="foreman">
+<header class="topbar">
+  <h1>住宅区域交接台 · 工长工作台</h1>
+  <span class="sub">东卧室 E17 · 凭检查人有效许可实际封闭</span>
+  <nav class="tabs">
+    <a href="/index.html">远程检查视图（检查人）</a>
+    <a href="/foreman.html" class="active">工长工作台</a>
+    <a href="/inspect.html">独立检查视图别名</a>
+  </nav>
+</header>
+
+<main style="max-width:900px;">
+  <div class="status-strip">
+    <span class="chip">段 <b id="chip-segment">E17</b></span>
+    <span class="chip">本轮 <b id="chip-round">待正视图确立</b></span>
+    <span class="chip">段版本 <b id="chip-revision">v1</b></span>
+    <span class="chip status" id="inspect-status" data-tone="idle">未开始</span>
+  </div>
+
+  <section class="panel">
+    <h2>当前检查结论</h2>
+    <p class="kv" id="summary" style="background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px 10px;">尚未领取证据</p>
+    <output id="result" aria-live="polite" data-tone="idle">等待检查人完成两项证据核验并签发许可。</output>
+  </section>
+
+  <section class="panel">
+    <h2>封闭许可</h2>
+    <div id="permit-box"></div>
+    <div class="role-block" style="border-top:none;padding-top:12px;margin-top:12px;">
+      <span class="role-tag foreman">工长</span>
+      <p class="role-desc">只有许可号有效且绑定当前段版本时才能封闭；段被更改后旧号一律拒绝。</p>
+      <button type="button" class="btn btn-foreman" id="close">工长封闭</button>
+      <button type="button" class="btn btn-change" id="change">登记段变更</button>
+      <p style="margin:10px 0 0;"><a class="btn btn-reset" href="/index.html?reset=1">重置演练</a></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>封闭 / 拒绝记录</h2>
+    <ul class="plain log-list" id="seal-log"></ul>
+    <h2 style="margin-top:14px;">段变更记录</h2>
+    <ul class="plain log-list" id="change-log"></ul>
+  </section>
+
+  <section class="panel resident-card">
+    <h2>住户返用状态</h2>
+    <p id="resident">住户返用待办理</p>
+    <p class="hint" id="resident-detail" style="margin-bottom:0;">工长封闭施工段不改变住户返用状态；返用须另走清理→确认事实链。</p>
+  </section>
+</main>
+
+<footer class="foot">工长工作台与检查人视图在同源下通过 localStorage storage 事件与 BroadcastChannel 实时同步。</footer>
+<script src="/assets/inspect.js"></script>
+</body>
+</html>

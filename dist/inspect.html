@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>远程检查视图 · 跳转交接台</title>
+<link rel="stylesheet" href="/assets/inspect.css">
+<script>
+  // /inspect.html 为独立检查视图的稳定别名：直接进入交接台远程检查视图并定位证据区
+  var u = new URL('/index.html' + location.search + '#evidence-panel', location.origin);
+  location.replace(u.toString());
+</script>
+</head>
+<body>
+<main style="max-width:640px;margin:80px auto;text-align:center;">
+  <section class="panel">
+    <h2>正在打开远程检查视图…</h2>
+    <p class="hint">如未自动跳转，请点击 <a href="/index.html#evidence-panel">进入交接台 · E17 远程检查视图</a>。</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交接台 · E17 远程封闭检查（独立检查人）</title>
+<link rel="stylesheet" href="/assets/inspect.css">
+</head>
+<body data-page="index">
+<header class="topbar">
+  <h1>住宅区域交接台</h1>
+  <span class="sub">东卧室 · 待封闭段 E17 · 远程检查视图（题 173-3）</span>
+  <nav class="tabs">
+    <a href="/index.html" class="active">远程检查视图（检查人）</a>
+    <a href="/foreman.html">工长工作台</a>
+    <a href="/inspect.html">独立检查视图别名</a>
+  </nav>
+</header>
+
+<main>
+  <div class="status-strip" aria-label="检查状态条">
+    <span class="chip">段 <b id="chip-segment">E17</b></span>
+    <span class="chip">本轮 <b id="chip-round">待正视图确立</b></span>
+    <span class="chip">段版本 <b id="chip-revision">v1</b></span>
+    <span class="chip status" id="inspect-status" data-tone="idle">未开始</span>
+  </div>
+
+  <div class="layout">
+    <!-- 左列：并排证据 + 流记录 -->
+    <div>
+      <section class="panel" id="evidence-panel">
+        <h2>一次检查 · 并排保留正视图与角落图</h2>
+        <p class="hint">两图必须来自<b>同一段 E17、同一轮</b>；缺任意一项只能“待核”。两个预览为各自独立的 80×100 Canvas 2D 画布，点击画布也可登记“已实际观看”。</p>
+        <p class="kv" id="summary" style="background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 12px;">尚未领取证据</p>
+        <div class="grid-evidence">
+          <article class="evidence-card front" id="ev-front-card">
+            <div class="ev-head">
+              <span class="ev-title">① 正视图 Front</span>
+              <span><span class="ev-round" id="front-round">待到达</span>
+              <span class="viewed-badge">✓ 已观看</span></span>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="ev-front" width="80" height="100" aria-label="E17 本轮正视图画布，80×100 像素"></canvas>
+              <div class="canvas-placeholder" id="front-placeholder">正视图待领取<small>80 × 100 画布</small></div>
+            </div>
+            <div class="ev-meta" id="front-meta">正视图尚未领取（首批第一条应为 E17 R2 正面）。</div>
+            <button type="button" class="btn btn-view" id="view-front" aria-pressed="false">我已实际查看正视图</button>
+          </article>
+
+          <article class="evidence-card corner" id="ev-corner-card">
+            <div class="ev-head">
+              <span class="ev-title">② 角落图 Corner</span>
+              <span><span class="ev-round" id="corner-round">待到达</span>
+              <span class="viewed-badge">✓ 已观看</span></span>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="ev-corner" width="80" height="100" aria-label="E17 本轮角落图画布，80×100 像素"></canvas>
+              <div class="canvas-placeholder" id="corner-placeholder">角落图待补拍<small>80 × 100 画布</small></div>
+            </div>
+            <div class="ev-meta" id="corner-meta">本轮角落图尚未到达：首批夹带的 R1 旧角落会被隔离，需单独补拍 R2 角落。</div>
+            <span class="measure-chip" id="measure-chip">量测 18 毫米</span>
+            <button type="button" class="btn btn-view" id="view-corner" aria-pressed="false">我已实际查看角落图</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>附件流 · 连通确认与夹带证据隔离</h2>
+        <p class="hint">首批 <code>/first.json</code>：1 条 R2 正视图 + 60 条 R2 连通确认 + 1 条夹带的 R1 旧角落；补拍 <code>/corner.json</code>：1 条 R2 角落（含 18 毫米）。</p>
+        <p class="kv" style="margin:4px 0 8px;">连通确认计数：<b id="ping-count" data-pings="0">0</b> 次　<span id="ping-status">尚未收到连通确认</span></p>
+        <h3 style="font-size:14px;margin:10px 0 2px;">跨轮 / 异段证据隔离区（DOM 色块留痕，不写入本轮画布）</h3>
+        <ul class="plain" id="quarantine-list">
+          <li class="quarantine-empty">暂无拦截：跨轮/异段证据会出现在这里，且不会写入本轮证据画布。</li>
+        </ul>
+        <h3 style="font-size:14px;margin:12px 0 2px;">检查审计流</h3>
+        <ul class="log-list" id="audit-log" aria-label="审计事件"></ul>
+      </section>
+    </div>
+
+    <!-- 右列：操作 / 许可 / 计量 / 住户状态 -->
+    <div>
+      <section class="panel">
+        <h2>交接台操作</h2>
+
+        <div class="role-block">
+          <span class="role-tag inspector">检查人</span>
+          <p class="role-desc">由独立检查人用 Chromium 领取附件、实际观看两项证据并出具封闭许可。</p>
+          <button type="button" class="btn btn-claim" id="first">领首批</button>
+          <button type="button" class="btn btn-more" id="more">补拍角落</button>
+          <p class="hint" style="margin:6px 0 0;">“领首批”获取正视图与夹带流；“补拍角落”单独请求第二轮角落图及 18 毫米量测。</p>
+        </div>
+
+        <div class="role-block">
+          <span class="role-tag assistant">现场助手</span>
+          <p class="role-desc">助手只能按指令回传观察，<b>没有签字权</b>；其签字动作只会被拒绝。</p>
+          <button type="button" class="btn btn-helper" id="helper">助手签字</button>
+        </div>
+
+        <div class="role-block">
+          <span class="role-tag inspector">独立检查人</span>
+          <p class="role-desc">两项同段同轮证据齐备、且分别登记“已实际查看”后，签字才会出具段封闭许可。</p>
+          <button type="button" class="btn btn-inspector" id="inspector">检查人签字</button>
+        </div>
+
+        <output id="result" aria-live="polite" data-tone="idle">尚未领取附件：请检查人点击“领首批”获取本轮正视图与现场回传流。</output>
+      </section>
+
+      <section class="panel">
+        <h2>封闭许可台账</h2>
+        <div id="permit-box"></div>
+      </section>
+
+      <section class="panel">
+        <h2>工长执行 · 段变更</h2>
+        <p class="hint">工长可凭当前段版本下的有效许可实际封闭；登记段变更后，绑定旧版本的许可立即失效，原号再用被拒。</p>
+        <button type="button" class="btn btn-foreman" id="close">工长封闭</button>
+        <button type="button" class="btn btn-change" id="change">登记段变更</button>
+        <h3 style="font-size:14px;margin:12px 0 2px;">封闭 / 拒绝记录</h3>
+        <ul class="plain log-list" id="seal-log"></ul>
+        <h3 style="font-size:14px;margin:12px 0 2px;">段变更记录</h3>
+        <ul class="plain log-list" id="change-log"></ul>
+        <p style="margin:10px 0 0;"><a class="btn btn-reset" href="/index.html?reset=1">重置演练（清空本机检查状态）</a></p>
+      </section>
+
+      <section class="panel">
+        <h2>累计重绘像素（按实际画布写入）</h2>
+        <div><span class="pixel-total within" id="redraw-pixels" data-pixels="0">0</span> <span style="color:var(--muted);font-size:13px;">px</span></div>
+        <p class="hint" id="redraw-budget">两批上限 100,000 px · 当前 0 px（达标）</p>
+        <table class="meter" id="meter-table"></table>
+        <p class="hint" style="margin-bottom:0;">口径：目标矩形面积裁到 80×100 画布边界内累计；填充/清除/图像拷贝/像素写入均计，重复写入也计；ping 不写画布。</p>
+      </section>
+
+      <section class="panel resident-card">
+        <h2>住户返用状态（独立事实链）</h2>
+        <p id="resident">住户返用待办理</p>
+        <p class="hint" id="resident-detail" style="margin-bottom:0;">住户返用走“登记清理→业主确认返用”独立事实链；远程检查、签字与封闭均不改变该状态。</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  住宅区域交接台 · 173-3 远程检查视图 ｜ 纯静态发布（<code>dist/</code>）+ <code>server.py</code> 静态托管，无后端写入、无数据库 ｜
+  验证：<code>cd tests &amp;&amp; node verify.mjs</code>（Playwright Chromium），产物见 <code>tests/results/</code>。
+</footer>
+<script src="/assets/inspect.js"></script>
+</body>
+</html>

@@ -1,9 +1,12 @@
-"""住宅区域交接台静态发布服务器。
+"""住宅区域交接台静态发布服务器（173-3 远程检查视图）。
 
-- 直接托管 dist/ 发布目录，纯前端状态机，无后端写入、不接真实门锁。
-- 保留附件 lab.py 的延迟演练能力：按 dist/lab.json 配置给 /work-state.json
-  注入 650ms 链路延迟，用于验证“返用后晚到刷新不能复活授权”。
-- 所有响应带 Cache-Control: no-store，保证冷开统计可复现。
+- 直接托管 dist/ 发布目录：/index.html 为 E17 远程封闭检查视图（检查人主操作页），
+  /foreman.html 为工长工作台，/inspect.html 为检查视图别名；附件数据 /first.json、
+  /corner.json 与题面 fixture 中文件逐字节一致。
+- 纯前端状态机 + Canvas 2D 证据预览，无后端写入、无数据库、不接真实门锁。
+- 保留附件 lab.py 的演练能力：按 dist/lab.json 的 delay_ms / headers 配置注入链路
+  延迟与响应头（本题 lab.json 为空配置，附件即时返回，便于可重复核验）。
+- 所有响应带 Cache-Control: no-store，保证 Chromium 验证可复现。
 """
 import argparse
 import json
@@ -55,7 +58,7 @@ def main():
     root = Path(args.site).resolve()
     manifest = json.loads((root / "lab.json").read_text(encoding="utf-8"))
     server = ThreadingHTTPServer(("0.0.0.0", args.port), build_handler(root, manifest))
-    print(f"交接台发布于 http://127.0.0.1:{args.port} （业主入口 /，工长入口 /foreman.html）", flush=True)
+    print(f"交接台发布于 http://127.0.0.1:{args.port} （远程检查视图 /index.html；工长工作台 /foreman.html；检查视图别名 /inspect.html）", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
